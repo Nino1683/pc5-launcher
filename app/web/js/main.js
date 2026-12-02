@@ -56,6 +56,8 @@ const KEYS = {
   q: "l1", e: "r1", 1: "l2", 3: "r2", t: "touchpad", c: "create", f: "l3", g: "r3",
 };
 function bindKeyboard() {
+  if (window.__kbBound) return; // nur einmal binden
+  window.__kbBound = true;
   window.addEventListener("keydown", (e) => {
     if (e.key === "p") { window.__couch.dispatch("ps", { kind: "short" }); return; }
     if (e.key === "h") { window.__couch.dispatch("ps", { kind: "long" }); return; }
@@ -202,7 +204,7 @@ async function boot() {
   await store.init();
   on("pad", onPadEvent);
   on("ps", () => { touch(); if (introActive()) skipIntro(); });
-  if (isMock) bindKeyboard();
+  bindKeyboard(); // Tastatur immer (auch physisch); war zuvor nur im Mock-Betrieb
   if (role === "home" && introWanted()) {
     // vor dem Aufbau des Home: Das erste Bild ist schon die Startanimation
     startIntro(new Promise((resolve) => document.addEventListener("couch-home-ready", resolve, { once: true })));
